@@ -139,6 +139,15 @@ def transcribe_file(
     # non standard parameters
     hotwords: Annotated[str | None, Form()] = None,
     without_timestamps: Annotated[bool, Form()] = True,
+    # faster-whisper transcription parameters
+    beam_size: Annotated[int | None, Form()] = None,
+    best_of: Annotated[int | None, Form()] = None,
+    patience: Annotated[float | None, Form()] = None,
+    no_speech_threshold: Annotated[float | None, Form()] = None,
+    condition_on_previous_text: Annotated[bool | None, Form()] = None,
+    compression_ratio_threshold: Annotated[float | None, Form()] = None,
+    no_repeat_ngram_size: Annotated[int | None, Form()] = None,
+    vad_filter: Annotated[bool | None, Form()] = None,
 ) -> Response | StreamingResponse:
     timestamp_granularities = asyncio.run(get_timestamp_granularities(request))
     if timestamp_granularities != DEFAULT_TIMESTAMP_GRANULARITIES and response_format != "verbose_json":
@@ -167,6 +176,14 @@ def transcribe_file(
         speech_segments=speech_segments,
         vad_options=DEFAULT_VAD_OPTIONS,
         without_timestamps=without_timestamps,
+        beam_size=beam_size,
+        best_of=best_of,
+        patience=patience,
+        no_speech_threshold=no_speech_threshold,
+        condition_on_previous_text=condition_on_previous_text,
+        compression_ratio_threshold=compression_ratio_threshold,
+        no_repeat_ngram_size=no_repeat_ngram_size,
+        vad_filter=vad_filter,
     )
     res = transcription_executor.model_manager.handle_transcription_request(transcription_request)
     http_res = transcription_response_to_http_response(res)

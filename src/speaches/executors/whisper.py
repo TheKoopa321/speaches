@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from faster_whisper import BatchedInferencePipeline, WhisperModel
 import faster_whisper.transcribe
@@ -130,6 +130,25 @@ class WhisperModelManager(BaseModelManager[WhisperModel]):
         super().__init__(ttl)
         self.whisper_config = whisper_config
 
+    @staticmethod
+    def _build_extra_transcribe_kwargs(request: TranscriptionRequest) -> dict[str, Any]:
+        extra: dict[str, Any] = {}
+        if request.beam_size is not None:
+            extra["beam_size"] = request.beam_size
+        if request.best_of is not None:
+            extra["best_of"] = request.best_of
+        if request.patience is not None:
+            extra["patience"] = request.patience
+        if request.no_speech_threshold is not None:
+            extra["no_speech_threshold"] = request.no_speech_threshold
+        if request.condition_on_previous_text is not None:
+            extra["condition_on_previous_text"] = request.condition_on_previous_text
+        if request.compression_ratio_threshold is not None:
+            extra["compression_ratio_threshold"] = request.compression_ratio_threshold
+        if request.no_repeat_ngram_size is not None:
+            extra["no_repeat_ngram_size"] = request.no_repeat_ngram_size
+        return extra
+
     def _load_fn(self, model_id: str) -> WhisperModel:
         return WhisperModel(
             model_id,
@@ -158,6 +177,7 @@ class WhisperModelManager(BaseModelManager[WhisperModel]):
                 request.speech_segments,
                 request.vad_options,
             )
+            extra_kwargs = self._build_extra_transcribe_kwargs(request)
             segments, transcription_info = whisper_model.transcribe(
                 request.audio.data,
                 task="transcribe",
@@ -165,10 +185,11 @@ class WhisperModelManager(BaseModelManager[WhisperModel]):
                 initial_prompt=request.prompt,
                 word_timestamps="word" in request.timestamp_granularities,
                 temperature=request.temperature,
-                vad_filter=False,
+                vad_filter=request.vad_filter if request.vad_filter is not None else False,
                 clip_timestamps=clip_timestamps,  # pyright: ignore[reportArgumentType]
                 hotwords=request.hotwords,
                 without_timestamps=request.without_timestamps,
+                **extra_kwargs,
             )
 
             segments = list(segments)
@@ -197,6 +218,7 @@ class WhisperModelManager(BaseModelManager[WhisperModel]):
                 request.speech_segments,
                 request.vad_options,
             )
+            extra_kwargs = self._build_extra_transcribe_kwargs(request)
             segments, _transcription_info = whisper_model.transcribe(
                 request.audio.data,
                 task="transcribe",
@@ -204,10 +226,11 @@ class WhisperModelManager(BaseModelManager[WhisperModel]):
                 initial_prompt=request.prompt,
                 word_timestamps="word" in request.timestamp_granularities,
                 temperature=request.temperature,
-                vad_filter=False,
+                vad_filter=request.vad_filter if request.vad_filter is not None else False,
                 clip_timestamps=clip_timestamps,  # pyright: ignore[reportArgumentType]
                 hotwords=request.hotwords,
                 without_timestamps=request.without_timestamps,
+                **extra_kwargs,
             )
 
             for segment in segments:

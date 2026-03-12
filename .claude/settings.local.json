@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import faster_whisper; help\\(faster_whisper.WhisperModel.transcribe\\)\")",
+      "Bash(python3:*)",
+      "Bash(ruff format src/speaches/executors/shared/handler_protocol.py src/speaches/routers/stt.py src/speaches/executors/whisper.py)",
+      "Bash(pip show ruff)",
+      "Bash(uv run ruff --version)",
+      "Bash(python -m ruff --version)",
+      "Bash(pip install ruff)",
+      "Bash(ruff check --fix src/speaches/executors/shared/handler_protocol.py src/speaches/routers/stt.py src/speaches/executors/whisper.py)",
+      "Bash(python -m ruff format src/speaches/executors/shared/handler_protocol.py src/speaches/routers/stt.py src/speaches/executors/whisper.py)",
+      "Bash(python -m ruff check --fix src/speaches/executors/shared/handler_protocol.py src/speaches/routers/stt.py src/speaches/executors/whisper.py)",
+      "Skill(ship)",
+      "Skill(ship:*)"
+    ]
+  }
+}
