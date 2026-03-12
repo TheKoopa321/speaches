@@ -68,6 +68,15 @@ class TranscriptionRequest(BaseModel):
     speech_segments: list[SpeechTimestamp]
     vad_options: VadOptions
     without_timestamps: bool = True
+    # faster-whisper transcription parameters
+    beam_size: int | None = None
+    best_of: int | None = None
+    patience: float | None = None
+    no_speech_threshold: float | None = None
+    condition_on_previous_text: bool | None = None
+    compression_ratio_threshold: float | None = None
+    no_repeat_ngram_size: int | None = None
+    vad_filter: bool | None = None
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
